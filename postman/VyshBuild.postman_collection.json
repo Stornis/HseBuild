@@ -1,0 +1,37 @@
+{
+  "info": {
+    "name": "HseBuild",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Submit",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "studentName", "value": "Ivanov", "type": "text" },
+            { "key": "assignmentId", "value": "dz-3", "type": "text" },
+            { "key": "file", "type": "file", "src": "" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reports by assignment",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/assignments/dz-3/reports"
+      }
+    },
+    {
+      "name": "One report",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/reports/{{reportId}}"
+      }
+    }
+  ]
+}

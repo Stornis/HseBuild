@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>HseBuild</title>
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; }
+    form { display: grid; gap: .5rem; margin-bottom: 1.5rem; }
+    .card { border: 1px solid #ccc; padding: 1rem; margin: .5rem 0; }
+    .ok { border-color: #2a7; }
+    .bad { border-color: #c33; }
+  </style>
+</head>
+<body>
+  <h1>HseBuild</h1>
+  <form id="send">
+    <input name="studentName" placeholder="студент" required />
+    <input name="assignmentId" placeholder="assignment, напр. dz-3" required />
+    <input name="file" type="file" required />
+    <button>сдать</button>
+  </form>
+  <pre id="out"></pre>
+  <h2>сводка</h2>
+  <form id="load">
+    <input name="assignmentId" placeholder="assignment id" required />
+    <button>отчёты</button>
+  </form>
+  <div id="cards"></div>
+  <script>
+    const out = document.getElementById("out");
+    const cards = document.getElementById("cards");
+    function card(r) {
+      const el = document.createElement("div");
+      el.className = "card " + (r.success ? "ok" : "bad");
+      el.innerHTML = `<b>${r.success ? "GREEN" : "RED"} · ${r.status}</b><br>${r.studentName} · ${r.assignmentId}<br>${r.details}`;
+      return el;
+    }
+    document.getElementById("send").onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch("/api/submissions", { method: "POST", body: new FormData(e.target) });
+      const data = await res.json();
+      out.textContent = JSON.stringify(data, null, 2);
+      if (res.ok) cards.prepend(card(data));
+    };
+    document.getElementById("load").onsubmit = async (e) => {
+      e.preventDefault();
+      const id = new FormData(e.target).get("assignmentId");
+      const res = await fetch("/api/assignments/" + encodeURIComponent(id) + "/reports");
+      const data = await res.json();
+      cards.innerHTML = "";
+      if (!res.ok) { cards.textContent = JSON.stringify(data); return; }
+      data.forEach(r => cards.append(card(r)));
+    };
+  </script>
+</body>
+</html>
